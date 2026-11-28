@@ -1,7 +1,8 @@
 name: grade
-# Re-grades our two mainnet hosts against the lab's own endpoint every Monday and Thursday (harness/regrade.sh), and
-# checks every day that no onchain grade is more than 5 days old (harness/grade_age.py). Results go to the ntfy topic.
-# Posting stays with the owner, whose verifier key never leaves their machine: the alert says what to download and run.
+# Re-grades our two mainnet hosts against the lab's own endpoint every Monday and Thursday (harness/regrade.sh), commits
+# the evidence to main (publish job), and checks every day that no onchain grade is more than 5 days old
+# (harness/grade_age.py). Results go to the ntfy topic. Posting stays with the owner, whose verifier key never leaves
+# their machine: the alert gives the one command to run.
 # Secrets: GEMINI_API_KEY, OPENROUTER_API_KEY, GRADER_TOKEN, NTFY_TOPIC.
 on:
   schedule:
@@ -45,23 +46,56 @@ jobs:
           name: ${{ steps.run.outputs.name }}
           path: runs/
           retention-days: 30
-      - if: always() && steps.run.outcome != 'skipped'
+      - if: failure() && steps.run.outcome == 'failure'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RUN: ${{ steps.run.outputs.name }}
-          OUTCOME: ${{ steps.run.outcome }}
           URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -n "$NTFY_TOPIC" ] || exit 0
-          if [ "$OUTCOME" = success ]; then
-            title="Assay: ${{ matrix.host }} re-grade ready"
-            body="$(tail -n +2 runs/$RUN/merged/summary_*.csv | cut -d, -f1,3,4 | tr , ' ')
-          Download artifact $RUN from $URL, unzip it into harness/regrade_out/, then: bash harness/stage.sh harness/regrade_out/$RUN"
-          else
-            title="Assay: ${{ matrix.host }} re-grade FAILED"
-            body="$(tail -n 5 runs/$RUN/*.log 2>/dev/null) $URL"
+          curl -fsS -m 20 -H "Title: Assay: ${{ matrix.host }} re-grade FAILED" -d "$(tail -n 5 runs/$RUN/*.log 2>/dev/null) $URL" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+  # Stages every finished run (harness/stage.sh) and commits the evidence to main in one commit, so CRE and the
+  # grades' evidence links can fetch it before anything is posted.
+  publish:
+    needs: regrade
+    if: always() && needs.regrade.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: runs
+          merge-multiple: true
+      - id: stage
+        run: |
+          files=() grades=()
+          for run in runs/*/; do
+            g=$(ls "$run"merged/grades_*.json 2>/dev/null) || continue
+            files+=($(bash harness/stage.sh "$run" | sed -n 's/^staged: //p' | tr -d ','))
+            grades+=("docs/evidence/$(basename "$g")")
+          done
+          [ ${#files[@]} -gt 0 ] || { echo "nothing to publish"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "${files[@]}"
+          if ! git diff --cached --quiet; then
+            git commit -q -m "chore(evidence): scheduled re-grade $(date -u +%Y-%m-%d)"
+            git pull --rebase -q && git push -q
           fi
-          curl -fsS -m 20 -H "Title: $title" -d "$body" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+          echo "grades=${grades[*]}" >> "$GITHUB_OUTPUT"
+          { for g in "${grades[@]}"; do python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d['modelId']+': '+', '.join(f\"{x['tag']} {x['passed']}/{x['total']}\" for x in d['grades']))" "$g"; done; } > summary.txt
+      - if: steps.stage.outputs.grades != ''
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GRADES: ${{ steps.stage.outputs.grades }}
+        run: |
+          [ -n "$NTFY_TOPIC" ] || exit 0
+          cmd="git pull"; for g in $GRADES; do cmd="$cmd && bash harness/post.sh $g"; done
+          curl -fsS -m 20 -H "Title: Assay: grades ready to post" -d "$(cat summary.txt)
+          Run: $cmd" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
   age:
     if: github.event.schedule == '30 1 * * *'
     runs-on: ubuntu-latest
