@@ -1,0 +1,39 @@
+{
+  "stamp": "20261204T012145Z",
+  "modelId": "gemma-4-31b-it",
+  "checksId": "assay-checks/tool-calls-v0",
+  "reference": "direct:generativelanguage.googleapis.com",
+  "evidenceFile": "evidence_20261204T012145Z.tar.gz",
+  "evidence": "0x303f4923626e86c07b2a5bdba1a35b5314e00dc1f466d34d932c0fceb5449421",
+  "grades": [
+    {
+      "tag": "direct:generativelanguage.googleapis.com",
+      "hostKeyPreimage": "direct:generativelanguage.googleapis.com",
+      "model": "0xc7caf589e74ab73af82429c6b2aa4cda8157935c4cde359371773250214d9d05",
+      "hostKey": "0xd0fe1e8708e22bc3fe3b101f9ab21a41052eb11b27d4d994f91cccca881927c7",
+      "checks": "0x414c940358dd4cd842c195ab1ad421a6a54559284c6846f743916a5f934e001e",
+      "passed": 30,
+      "total": 30,
+      "ciLowBps": 8864,
+      "ciHighBps": 10000,
+      "refModel": "0xd0fe1e8708e22bc3fe3b101f9ab21a41052eb11b27d4d994f91cccca881927c7",
+      "evidence": "0x303f4923626e86c07b2a5bdba1a35b5314e00dc1f466d34d932c0fceb5449421",
+      "t": 1796347305
+    },
+    {
+      "tag": "assay-gemma-10278",
+      "hostKeyPreimage": "erc8004:143:10278",
+      "model": "0xc7caf589e74ab73af82429c6b2aa4cda8157935c4cde359371773250214d9d05",
+      "hostKey": "0x86cbfee7b8932227e5fa898eeb64b928ac8c4c61a9e65d575bc41622ac813234",
+      "checks": "0x414c940358dd4cd842c195ab1ad421a6a54559284c6846f743916a5f934e001e",
+      "passed": 30,
+      "total": 30,
+      "ciLowBps": 8864,
+      "ciHighBps": 10000,
+      "refModel": "0xd0fe1e8708e22bc3fe3b101f9ab21a41052eb11b27d4d994f91cccca881927c7",
+      "evidence": "0x303f4923626e86c07b2a5bdba1a35b5314e00dc1f466d34d932c0fceb5449421",
+      "t": 1796347305
+    }
+  ],
+  "skipped": []
+}
