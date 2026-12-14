@@ -1,0 +1,39 @@
+{
+  "stamp": "20261214T144413Z",
+  "modelId": "gemma-4-31b-it",
+  "checksId": "assay-checks/tool-calls-v0",
+  "reference": "direct:generativelanguage.googleapis.com",
+  "evidenceFile": "evidence_20261214T144413Z.tar.gz",
+  "evidence": "0xc28e425efa3e4364f23b75a6c05ee1a78fca33be8c9ac58a470b81fb7225efb0",
+  "grades": [
+    {
+      "tag": "direct:generativelanguage.googleapis.com",
+      "hostKeyPreimage": "direct:generativelanguage.googleapis.com",
+      "model": "0xc7caf589e74ab73af82429c6b2aa4cda8157935c4cde359371773250214d9d05",
+      "hostKey": "0xd0fe1e8708e22bc3fe3b101f9ab21a41052eb11b27d4d994f91cccca881927c7",
+      "checks": "0x414c940358dd4cd842c195ab1ad421a6a54559284c6846f743916a5f934e001e",
+      "passed": 38,
+      "total": 38,
+      "ciLowBps": 9081,
+      "ciHighBps": 10000,
+      "refModel": "0xd0fe1e8708e22bc3fe3b101f9ab21a41052eb11b27d4d994f91cccca881927c7",
+      "evidence": "0xc28e425efa3e4364f23b75a6c05ee1a78fca33be8c9ac58a470b81fb7225efb0",
+      "t": 1797259453
+    },
+    {
+      "tag": "assay-gemma-10278",
+      "hostKeyPreimage": "erc8004:143:10278",
+      "model": "0xc7caf589e74ab73af82429c6b2aa4cda8157935c4cde359371773250214d9d05",
+      "hostKey": "0x86cbfee7b8932227e5fa898eeb64b928ac8c4c61a9e65d575bc41622ac813234",
+      "checks": "0x414c940358dd4cd842c195ab1ad421a6a54559284c6846f743916a5f934e001e",
+      "passed": 37,
+      "total": 37,
+      "ciLowBps": 9059,
+      "ciHighBps": 10000,
+      "refModel": "0xd0fe1e8708e22bc3fe3b101f9ab21a41052eb11b27d4d994f91cccca881927c7",
+      "evidence": "0xc28e425efa3e4364f23b75a6c05ee1a78fca33be8c9ac58a470b81fb7225efb0",
+      "t": 1797259453
+    }
+  ],
+  "skipped": []
+}
